@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>POWERTECH — IOT Monitoring Dashboard · XB1</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#141414;--bg1:#1c1c1c;--bg2:#262626;--bg3:#2b2b2b;--bg4:#383838;
+  --glass:rgba(38,38,38,0.85);--gb:rgba(255,255,255,0.07);--gb2:rgba(255,255,255,0.13);
+  --text:#f0f2f5;--text2:#a3a3a3;--text3:#5a5a5a;
+  --blue:#1A9FFF;--blue-d:rgba(26,159,255,0.15);
+  --green:#8BC34A;--green-d:rgba(139,195,74,0.15);
+  --orange:#FF9800;--orange-d:rgba(255,152,0,0.15);
+  --red:#ef4444;--red-d:rgba(239,68,68,0.15);
+  --font:'Plus Jakarta Sans',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --display:'Bebas Neue',cursive;
+  --r:10px;--rl:14px;--rxl:18px;
+}
+body{background:var(--bg0);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6;overflow-x:hidden;
+  background-image:radial-gradient(ellipse 900px 500px at 80% 0%,rgba(26,159,255,0.04) 0%,transparent 70%)}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--gb2);border-radius:4px}
+input,select{font-family:var(--font);font-size:13px;background:var(--bg3);color:var(--text);
+  border:1px solid var(--gb2);border-radius:var(--r);padding:8px 12px;outline:none;width:100%;transition:border-color .2s}
+input:focus,select:focus{border-color:var(--blue)}
+select option{background:var(--bg2)}
+.btn{font-family:var(--font);font-size:12px;font-weight:600;padding:7px 14px;border-radius:var(--r);
+  border:1px solid var(--gb2);background:rgba(255,255,255,0.04);color:var(--text);
+  cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn:hover{background:var(--bg4)}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-primary:hover{box-shadow:0 0 20px rgba(26,159,255,0.3);background:#3bb0ff}
+.btn-danger{border-color:rgba(239,68,68,.4);color:var(--red)}.btn-danger:hover{background:var(--red-d)}
+.btn-warning{border-color:rgba(255,152,0,.4);color:var(--orange)}.btn-warning:hover{background:var(--orange-d)}
+.btn-green{border-color:rgba(139,195,74,.4);color:var(--green)}.btn-green:hover{background:var(--green-d)}
+.btn-blue{border-color:rgba(26,159,255,.4);color:var(--blue)}.btn-blue:hover{background:var(--blue-d)}
+.btn-ghost{border-color:transparent;background:transparent;color:var(--text2)}.btn-ghost:hover{background:var(--bg3);color:var(--text)}
+.btn-xs{font-size:11px;padding:4px 9px}
+.btn-sm{font-size:12px;padding:6px 12px}
+.btn-lg{font-size:14px;padding:11px 22px}
+
+/* LOGIN */
+#login-page{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg0);z-index:200;transition:opacity .5s,transform .5s}
+#login-page.out{opacity:0;transform:scale(1.03);pointer-events:none}
+.login-bg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 1000px 700px at 50% -10%,rgba(26,159,255,0.07) 0%,transparent 65%)}
+.login-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 70% 70% at 50% 0%,black,transparent)}
+.login-card{position:relative;z-index:1;background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--gb2);border-radius:var(--rxl);padding:48px 44px 40px;width:100%;max-width:420px;box-shadow:0 40px 80px rgba(0,0,0,0.7)}
+.login-logo{font-family:var(--display);font-size:48px;letter-spacing:2px;color:var(--blue);line-height:1;text-shadow:0 0 40px rgba(26,159,255,0.3)}
+.login-tagline{font-size:11px;color:var(--text3);letter-spacing:1.2px;text-transform:uppercase;margin-top:3px}
+.login-powered{font-size:10px;color:var(--blue);opacity:.75;margin-top:2px}
+.login-divider{width:40px;height:2px;background:var(--blue);margin:22px 0;border-radius:2px;opacity:.6}
+.field-lbl{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;display:block;margin-bottom:6px}
+.field-wrap{margin-bottom:18px}
+.login-err{background:var(--red-d);border:1px solid rgba(239,68,68,.3);border-radius:var(--r);padding:9px 14px;font-size:12px;color:var(--red);margin-bottom:16px;display:none}
+
+/* APP */
+#app{display:none;min-height:100vh}
+#app.on{display:flex}
+.sidebar{width:215px;flex-shrink:0;background:rgba(28,28,28,0.9);backdrop-filter:blur(12px);border-right:1px solid var(--gb);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-brand{padding:26px 20px 18px;border-bottom:1px solid var(--gb)}
+.sb-logo{font-family:var(--display);font-size:30px;letter-spacing:1.5px;color:var(--blue);text-shadow:0 0 24px rgba(26,159,255,0.3);line-height:1}
+.sb-sub{font-size:10px;color:var(--text3);margin-top:2px}
+.sb-powered{font-size:9px;color:var(--blue);opacity:.65;margin-top:1px}
+.nav{flex:1;padding:14px 10px}
+.nav-sec{font-size:9px;font-weight:700;color:var(--text3);letter-spacing:1.8px;text-transform:uppercase;padding:0 10px;margin:18px 0 7px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:10px;border-radius:var(--r);color:var(--text2);font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;margin-bottom:2px;border:1px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--text)}
+.nav-item.on{background:var(--blue-d);color:var(--blue);border-color:rgba(26,159,255,0.2)}
+.nav-chip{margin-left:auto;background:var(--red-d);color:var(--red);font-size:10px;padding:1px 7px;border-radius:20px;font-family:var(--mono)}
+.sb-bottom{padding:14px 10px 20px;border-top:1px solid var(--gb)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:var(--blue-d);border:1px solid rgba(26,159,255,.3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--blue)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow-y:auto}
+.topbar{padding:18px 28px;border-bottom:1px solid var(--gb);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:rgba(28,28,28,0.8);backdrop-filter:blur(12px);position:sticky;top:0;z-index:10}
+.page-title{font-size:20px;font-weight:600}
+.page-sub{font-size:11px;color:var(--text2);margin-top:1px}
+.topbar-r{display:flex;align-items:center;gap:8px}
+.online-pill{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);background:rgba(139,195,74,.08);border:1px solid rgba(139,195,74,.18);border-radius:20px;padding:5px 12px}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pls 2s infinite}
+@keyframes pls{0%,100%{opacity:1}50%{opacity:.35}}
+.content{padding:24px 28px;flex:1}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:28px}
+@media(max-width:1000px){.stats-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:var(--glass);border:1px solid var(--gb);border-radius:var(--rxl);padding:22px 22px 18px;position:relative;overflow:hidden;transition:border-color .25s,transform .2s}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--sa,var(--blue));opacity:.7}
+.stat-card:hover{border-color:var(--gb2);transform:translateY(-2px)}
+.stat-icon{font-size:20px;margin-bottom:14px;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--sib,rgba(26,159,255,.12))}
+.stat-lbl{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px}
+.stat-val{font-family:var(--mono);font-size:40px;font-weight:700;line-height:1;letter-spacing:-1px}
+.stat-hint{font-size:13px;color:var(--text3);margin-top:6px;font-weight:500}
+.stat-bar{height:3px;border-radius:3px;background:var(--gb);margin-top:12px;overflow:hidden}
+.stat-bar-fill{height:100%;border-radius:3px;background:var(--sa,var(--blue));transition:width .6s ease}
+
+/* FILTER */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filter-bar input{max-width:200px}
+.filter-bar select{max-width:200px}
+
+/* CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.ctrl-card{background:var(--glass);border:1px solid var(--gb);border-radius:var(--rxl);overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.ctrl-card:hover{border-color:var(--gb2);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.card-strip{height:3px}
+.strip-on{background:linear-gradient(90deg,var(--blue),var(--green))}
+.strip-off{background:var(--bg4)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:18px 18px 0}
+.card-id{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.5px}
+.card-ip{font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px}
+.card-head-r{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.live-tag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px}
+.status-row{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500}
+.s-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sd-on{background:var(--green);box-shadow:0 0 7px var(--green);animation:pls 2s infinite}
+.sd-off{background:var(--text3)}
+
+/* HEALTH PILLS */
+.health-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px 18px 0}
+.h-pill{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;background:rgba(0,0,0,0.2);border-radius:var(--r);border:1px solid var(--gb)}
+.h-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.hd-ok{background:var(--green);box-shadow:0 0 8px var(--green)}
+.hd-warn{background:var(--orange);box-shadow:0 0 8px var(--orange)}
+.hd-err{background:var(--red);box-shadow:0 0 8px var(--red)}
+.hd-off{background:var(--text3)}
+.h-lbl{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;text-align:center}
+.h-val{font-size:11px;font-weight:600;text-align:center;line-height:1.3}
+
+/* METERS */
+.meters-row{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 0;gap:8px}
+.m-dots{display:flex;gap:4px;flex-wrap:wrap}
+.mdot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.mdot-on{background:var(--blue);box-shadow:0 0 6px var(--blue);animation:pls 1.5s infinite}
+.mdot-off{background:var(--bg4);border:1px solid var(--gb2)}
+.stream-tag{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px}
+.st-full{background:var(--green-d);color:var(--green);border:1px solid rgba(139,195,74,.2)}
+.st-partial{background:var(--orange-d);color:var(--orange);border:1px solid rgba(255,152,0,.2)}
+.st-none{background:rgba(255,255,255,.04);color:var(--text3);border:1px solid var(--gb)}
+
+/* ALERTS CHIPS */
+.alert-chips{display:flex;gap:5px;flex-wrap:wrap;padding:10px 18px 0}
+.chip{font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px}
+.chip-r{background:var(--red-d);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.chip-o{background:var(--orange-d);color:var(--orange);border:1px solid rgba(255,152,0,.2)}
+
+/* CARD FOOTER */
+.card-footer{padding:14px 18px 16px;border-top:1px solid var(--gb);margin-top:14px}
+.sec-lbl{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px}
+.btn-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.diag-box{background:rgba(0,0,0,.25);border:1px solid var(--gb);border-radius:var(--r);padding:10px 12px;min-height:40px;max-height:180px;overflow-y:auto;margin-top:8px;font-family:var(--mono);font-size:12px}
+.diag-line{padding:3px 0;border-bottom:1px solid var(--gb);line-height:1.5}
+.diag-line:last-child{border-bottom:none}
+.d-ok{color:var(--green)}
+.d-warn{color:var(--orange)}
+.d-err{color:var(--red)}
+.d-loading{color:var(--blue);animation:pls .8s infinite}
+.d-empty{color:var(--text3);font-size:11px}
+.confirm-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:rgba(0,0,0,.3);border-radius:var(--r);padding:8px 10px;border:1px solid var(--gb2);width:100%}
+.confirm-txt{font-size:12px;color:var(--text2);flex:1}
+.last-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.last-seen{font-size:10px;color:var(--text3);font-family:var(--mono)}
+
+/* ALERTS VIEW */
+.alert-list{background:var(--glass);border:1px solid var(--gb);border-radius:var(--rxl);overflow:hidden}
+.alert-row{display:flex;align-items:flex-start;gap:12px;padding:16px 20px;border-bottom:1px solid var(--gb)}
+.alert-row:last-child{border-bottom:none}
+.alert-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.empty-state{padding:52px;text-align:center}
+
+/* REPORTS */
+.rep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.rep-card{background:var(--glass);border:1px solid var(--gb);border-radius:var(--rxl);padding:22px}
+.rep-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px}
+.period-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+
+/* SETTINGS */
+.set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.set-card{background:var(--glass);border:1px solid var(--gb);border-radius:var(--rxl);padding:22px}
+.set-title{font-size:15px;font-weight:600;margin-bottom:18px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.set-row label{font-size:13px;color:var(--text2)}
+.set-row input,.set-row select{max-width:100px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;z-index:999;background:var(--bg3);border:1px solid var(--gb2);border-radius:var(--rl);padding:12px 18px;font-size:13px;max-width:340px;box-shadow:0 20px 50px rgba(0,0,0,.6);transform:translateY(16px);opacity:0;transition:all .3s;pointer-events:none;display:flex;align-items:center;gap:9px}
+.toast.show{transform:translateY(0);opacity:1}
+
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:10px}
+.sec-title{font-size:16px;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-page">
+  <div class="login-bg"></div>
+  <div class="login-grid"></div>
+  <div class="login-card">
+    <p class="login-logo">POWERTECH</p>
+    <p class="login-tagline">IOT Monitoring Dashboard &nbsp;·&nbsp; XB1</p>
+    <p class="login-powered">Powered By INTEGRIDEX</p>
+    <div class="login-divider"></div>
+    <div class="login-err" id="lerr">Invalid credentials. Please try again.</div>
+    <div class="field-wrap">
+      <label class="field-lbl">Email address</label>
+      <input type="email" id="lemail" placeholder="admin@powertech.ng" value="admin@powertech.ng"/>
+    </div>
+    <div class="field-wrap">
+      <label class="field-lbl">Password</label>
+      <input type="password" id="lpw" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" value="password"/>
+    </div>
+    <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center;margin-top:4px" onclick="doLogin()">
+      Sign in to Dashboard
+    </button>
+    <p style="margin-top:28px;text-align:center;font-size:11px;color:var(--text3)">
+      Powered by <span style="color:var(--blue)">Integridex</span> &nbsp;&middot;&nbsp; v3.0
+    </p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sb-brand">
+      <p class="sb-logo">POWERTECH</p>
+      <p class="sb-sub">IOT Monitoring Dashboard &middot; XB1</p>
+      <p class="sb-powered">Powered By INTEGRIDEX</p>
+    </div>
+    <div class="nav">
+      <p class="nav-sec">Monitor</p>
+      <div class="nav-item on" id="nav-overview" onclick="setView('overview')">
+        <span>&#8860;</span> Overview
+      </div>
+      <div class="nav-item" id="nav-alerts" onclick="setView('alerts')">
+        <span>&#9672;</span> Alerts
+        <span class="nav-chip" id="nav-badge" style="display:none">0</span>
+      </div>
+      <p class="nav-sec">Data</p>
+      <div class="nav-item" id="nav-reports" onclick="setView('reports')">
+        <span>&#8595;</span> Reports
+      </div>
+      <p class="nav-sec">System</p>
+      <div class="nav-item" id="nav-settings" onclick="setView('settings')">
+        <span>&#9881;</span> Settings
+      </div>
+    </div>
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-avatar">AD</div>
+        <div>
+          <p style="font-size:13px;font-weight:500">Admin</p>
+          <p style="font-size:10px;color:var(--text3)">Field Engineer</p>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;margin-top:8px" onclick="doLogout()">
+        Sign out
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <p class="page-title" id="page-title">Overview</p>
+        <p class="page-sub">All field controllers &middot; <span id="sync-ts">Last sync just now</span></p>
+      </div>
+      <div class="topbar-r">
+        <div class="online-pill"><span class="pulse-dot"></span>System online</div>
+        <button class="btn btn-sm btn-blue" onclick="refreshAll()">&#8635; Refresh all</button>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div id="view-overview" class="content">
+      
+        <div class="stat-card" style="--sa:#8BC34A;--sib:rgba(139,195,74,.1)">
+          <div class="stat-icon">&#128994;</div>
+          <p class="stat-lbl">Controllers Online</p>
+          <p class="stat-val" id="s-online" style="color:var(--green)">0</p>
+          <p class="stat-hint" id="s-online-hint">of 0 controllers</p>
+          <div class="stat-bar"><div class="stat-bar-fill" id="sb-online" style="background:var(--green);width:0%"></div></div>
+        </div>
+       
+        
+        
+      </div>
+
+      <div class="filter-bar">
+        <select id="station-select" onchange="filterByStation(this.value)" style="max-width:230px">
+          <option value="">All stations</option>
+        </select>
+        <input type="text" id="search-input" placeholder="Search station name..." oninput="applyFilters()" style="max-width:200px"/>
+        <select id="status-filter" onchange="applyFilters()">
+          <option value="">All status</option>
+          <option value="online">Online</option>
+          <option value="offline">Offline</option>
+        </select>
+        <span id="filter-count" style="font-size:12px;color:var(--text3);padding:6px 0"></span>
+      </div>
+      <div class="cards-grid" id="cards-grid"></div>
+    </div>
+
+    <!-- ALERTS -->
+    <div id="view-alerts" class="content" style="display:none">
+      <div class="sec-head">
+        <p class="sec-title">Active Alerts</p>
+        <button class="btn btn-sm btn-ghost" onclick="dismissAllAlerts()">Dismiss all</button>
+      </div>
+      <div class="alert-list" id="alert-list"></div>
+    </div>
+
+    <!-- REPORTS -->
+    <div id="view-reports" class="content" style="display:none">
+      <div class="sec-head"><p class="sec-title">Download Reports</p></div>
+      <div class="rep-grid">
+        <div class="rep-card">
+          <div class="rep-icon" style="background:var(--blue-d);color:var(--blue)">&#9889;</div>
+          <p style="font-size:15px;font-weight:600;margin-bottom:4px">Feeder Data Export</p>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.6">
+            Download historical feeder records from the SQLite database on each controller.
+          </p>
+          <label class="sec-lbl" style="margin-bottom:6px">Station</label>
+          <select id="dl-station" style="margin-bottom:14px"></select>
+          <label class="sec-lbl" style="margin-bottom:6px">Period</label>
+          <div class="period-row" id="period-btns">
+            <button class="btn btn-xs on" data-p="daily" onclick="selPeriod(this)">Daily</button>
+            <button class="btn btn-xs" data-p="weekly" onclick="selPeriod(this)">Weekly</button>
+            <button class="btn btn-xs" data-p="monthly" onclick="selPeriod(this)">Monthly</button>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:14px">
+            <button class="btn btn-sm btn-blue" onclick="doDownload()">&#8595; Download</button>
+          </div>
+          <p id="dl-msg" style="font-size:12px;color:var(--text2);margin-top:10px"></p>
+        </div>
+        <div class="rep-card">
+          <div class="rep-icon" style="background:var(--orange-d);color:var(--orange)">&#128203;</div>
+          <p style="font-size:15px;font-weight:600;margin-bottom:8px">Data Format</p>
+          <p style="font-size:12px;color:var(--text2);line-height:1.7">
+            The downloaded file contains raw SQLite records from the
+            <code style="color:var(--blue);font-family:var(--mono);font-size:11px">feeder_data</code> table.<br/><br/>
+            Fields:<br/>
+            <code style="color:var(--blue);font-family:var(--mono);font-size:11px">
+              feeder_id, timestamp, voltage_l1/l2/l3,<br/>
+              current_l1/l2/l3, frequency, power_factor,<br/>
+              active_power, reactive_power, active_energy, status
+            </code>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="view-settings" class="content" style="display:none">
+      <div class="sec-head"><p class="sec-title">System Settings</p></div>
+      <div class="set-grid">
+        <div class="set-card">
+          <p class="set-title">Alert Thresholds</p>
+          <div class="set-row">
+            <label>Temperature limit (&#176;C)</label>
+            <input type="number" id="thresh-input" value="70" min="40" max="100" oninput="THRESH=+this.value;renderCards()" style="max-width:90px"/>
+          </div>
+          <div class="set-row"><label>Overvoltage (V)</label><input type="number" value="253" style="max-width:90px"/></div>
+          <div class="set-row"><label>Undervoltage (V)</label><input type="number" value="207" style="max-width:90px"/></div>
+          <div class="set-row"><label>Storage alert (%)</label><input type="number" value="80" style="max-width:90px"/></div>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Thresholds saved','green')">Save</button>
+        </div>
+        <div class="set-card">
+          <p class="set-title">API Configuration</p>
+          <p style="font-size:12px;color:var(--text2);line-height:1.8;margin-bottom:14px">
+            <strong style="color:var(--text)">Backend endpoint:</strong><br/>
+            <code style="color:var(--blue);font-family:var(--mono);font-size:11px">POST https://meslbilateraliot.com.ng/rpi_app</code><br/><br/>
+            <strong style="color:var(--text)">Request body:</strong><br/>
+            <code style="color:var(--blue);font-family:var(--mono);font-size:11px">{ "ip": "100.x.x.x", "path": "metrics" }</code>
+          </p>
+          <div id="settings-station-list"></div>
+        </div>
+        <div class="set-card">
+          <p class="set-title">Live vs Mock</p>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6">
+            Stations with <code style="color:var(--green);font-family:var(--mono);font-size:11px">USE_LIVE: true</code> make real API calls.<br/>
+            Set to <code style="color:var(--orange);font-family:var(--mono);font-size:11px">false</code> to use mock data.
+          </p>
+          <div id="mock-list"></div>
+        </div>
+      </div>
+      <div style="margin-top:40px;padding-top:20px;border-top:1px solid var(--gb);text-align:center">
+        <p style="font-size:11px;color:var(--text3)">POWERTECH IOT Monitoring Dashboard &middot; XB1 &nbsp;&middot;&nbsp;
+          <span style="color:var(--blue)">Powered By INTEGRIDEX</span> &nbsp;&middot;&nbsp; v3.0</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── CONFIG ──────────────────────────────────────────────────
+// Backend endpoint — all requests go here only
+console.log("SCRIPT LOADED");
+
+//var BACKEND = '/rpi_app';
+var BACKEND = 'http://localhost:3000/rpi_app';
+// Temperature threshold
+var THRESH = 70;
+
+// Stations list — add new stations here as IPs come in
+// USE_LIVE: true  = calls real API
+// USE_LIVE: false = uses mock data (comment when url is confirmed)
+var STATION_CONFIG = [
+  //{ name: 'TRAINING DEVICE',    ip: '100.111.148.74', USE_LIVE: true }, // set true when Pi is on
+  { name: 'APIR TS',            ip: '100.101.38.22',  USE_LIVE: true  },
+  { name: 'NEW CUSTOM ISS',     ip: '100.88.104.98',  USE_LIVE: true  },
+  { name: 'ZARIA ROAD TS',      ip: '100.117.55.126', USE_LIVE: true  },
+  //{ name: 'ABTI',               ip: null,             USE_LIVE: false },
+  { name: 'ADEKUNLE FAJUYI ISS',ip: null,             USE_LIVE: false },
+  { name: 'ADEMOLA TS',         ip: null,             USE_LIVE: false },
+  { name: 'AGU AWKA TS',        ip: '100.84.247.82',  USE_LIVE: true },
+  { name: 'AGUNGI INJ',         ip: '100.107.161.121', USE_LIVE: true },
+  { name: 'AJAH TS',            ip: '100.118.192.40',  USE_LIVE: true },
+  { name: 'AJAOKUTA TS',        ip: '100.118.29.88',   USE_LIVE: true },
+  { name: 'AKANGBA TS',         ip: '100.72.157.34',    USE_LIVE: true },
+  { name: 'ALAGBON ISS',        ip: '100.120.82.46',    USE_LIVE: true },
+  { name: 'ALAGBON TS 1',       ip: '100.92.143.21',   USE_LIVE: true },
+  { name: 'ALAGBON TS 2',       ip: '100.122.224.67',  USE_LIVE: true },
+  { name: 'ALAUSA TS',          ip: '100.78.167.38',   USE_LIVE: true },
+  { name: 'ALIMOSHO TS',        ip: '100.125.217.53',  USE_LIVE: true },
+  { name: 'ALIMOSHO ISS',       ip: '100.105.8.10',   USE_LIVE: true },
+  { name: 'AMUWO TS',           ip: '100.111.135.75',  USE_LIVE: true },
+  { name: 'ANIFOWOSE INJ',      ip: null,             USE_LIVE: false },
+  { name: 'APAPA MAINS TS',     ip: null,             USE_LIVE: false },
+  { name: 'APAPA ROAD INJ',     ip: null,             USE_LIVE: false },
+  { name: 'APO TS',             ip: '100.97.253.23',  USE_LIVE: true },
+  { name: 'APO TS 2',           ip: '100.108.110.38',  USE_LIVE: true },
+  { name: 'ASHAKA ISS',         ip: null,             USE_LIVE: false },
+  { name: 'ATANI ROAD INJ',     ip: '100.83.164.59',  USE_LIVE: true },
+ // { name: 'AUN',                ip: null,             USE_LIVE: false },
+  { name: 'AWADA 1',            ip: '100.110.232.47',   USE_LIVE: true },
+  { name: 'AWADA 1 (11KV)',     ip: null,             USE_LIVE: false },
+  { name: 'AWADA 2',            ip: '100.113.115.32',   USE_LIVE: true },
+  { name: 'AWADA ONITSHA',      ip: null,             USE_LIVE: false },
+  { name: 'AGU AKWA TS',        ip: null,             USE_LIVE: false },
+  { name: 'BAUCHI TS',          ip: null,             USE_LIVE: false },
+  { name: 'BEHIND ANOOR MOSQUE',ip: null,             USE_LIVE: false },
+  { name: 'BEHIND NATL ASSEMBLY',ip: '100.127.44.52', USE_LIVE: true },
+  { name: 'BEHIND NATL HOSPITAL',ip: '100.93.94.73',  USE_LIVE: true },
+  { name: 'BERKELY POC 1',      ip: null,             USE_LIVE: false },
+  { name: 'CENTRAL AREA TS',    ip: null,             USE_LIVE: false },
+  { name: 'EGBU OWERRI TS',     ip: null,             USE_LIVE: false },
+  { name: 'EJIGBO TS',          ip: '100.84.50.77',    USE_LIVE: true },
+  { name: 'EYENDEMA',           ip: '100.102.44.117',   USE_LIVE: true },
+  { name: 'FOWLER INJECTION',   ip: '100.121.36.52',  USE_LIVE: true },
+  { name: 'FOWLER MAIN',        ip: '100.74.189.127',   USE_LIVE: true },
+  { name: 'GCM',                ip: '100.87.206.123',   USE_LIVE: true },
+  { name: 'GOMBE TS',           ip: null,             USE_LIVE: false },
+  { name: 'GUZAPE-1',           ip: '100.118.57.77',  USE_LIVE: true },
+  { name: 'GANMO TS',           ip: null,             USE_LIVE: false },
+  //{ name: 'HOME DEVICE',        ip: null,             USE_LIVE: false },
+  { name: 'IBADAN NORTH TS',    ip: null,             USE_LIVE: false },
+  { name: 'IGBOBI ISS',         ip: null,             USE_LIVE: false },
+  { name: 'IJORA TS',           ip: '100.77.147.123',  USE_LIVE: true },
+  { name: 'IJORA TS 2',         ip: '100.115.28.27',   USE_LIVE: true },
+  { name: 'IJU ISS',            ip: null,             USE_LIVE: false },
+  { name: 'ILUPEJU BYPASS',     ip: null,             USE_LIVE: false },
+  { name: 'ILUPEJU ISS',        ip: '100.125.52.86',  USE_LIVE: true },
+  { name: 'ILUPEJU TS',         ip: null,             USE_LIVE: false },
+  { name: 'INDEPENDENCE LAYOUT',ip: null,             USE_LIVE: false },
+  { name: 'INTERCHANGE ISS',    ip: null,             USE_LIVE: false },
+  { name: 'ISOLO LOCAL INJ',    ip: null,             USE_LIVE: false },
+  { name: 'ISOLO TS',           ip: '100.80.76.33',   USE_LIVE: true },
+  { name: 'JABI TS',            ip: '100.83.56.21',  USE_LIVE: true },
+  { name: 'JERICHO TS',         ip: null,             USE_LIVE: false },
+  { name: 'KEFFI TS',           ip: '100.125.30.41',   USE_LIVE: true },
+  { name: 'KINGSWAY ROAD',      ip: '100.115.9.94',   USE_LIVE: true },
+  { name: 'KUBWA TS',           ip: '100.72.0.74',    USE_LIVE: true },
+  { name: 'LEKKI INJ',          ip: null,             USE_LIVE: false },
+  { name: 'LEKKI TS',           ip: '100.80.197.111', USE_LIVE: true },
+  { name: 'LUTH INJECTION',     ip: null,             USE_LIVE: false },
+  { name: 'MAGODO ISS',         ip: null,             USE_LIVE: false },
+  { name: 'MAITAMA RD ABOUT',   ip: '100.83.231.106',  USE_LIVE: true },
+  { name: 'MAROKO INJECTION 1', ip: null,             USE_LIVE: false },
+  { name: 'MAROKO INJECTION 2', ip: null,             USE_LIVE: false },
+  { name: 'MARYLAND ISS',       ip: null,             USE_LIVE: false },
+  { name: 'MILE 50',            ip: '100.116.205.30',  USE_LIVE: true },
+  { name: 'MINISTER HILL',      ip: '100.85.23.10',  USE_LIVE: true },
+  { name: 'NEAR OBASANJO HOUSE',ip: '100.105.48.6',    USE_LIVE: true },
+  { name: 'NEPA CLOSE',         ip: null,             USE_LIVE: false },
+  { name: 'NEW HAVEN',          ip: null,             USE_LIVE: false },
+  { name: 'NEW YABA INJ',       ip: null,             USE_LIVE: false },
+  { name: 'NEXIM BANK',         ip: '100.94.48.72',  USE_LIVE: true },
+  { name: 'NIBO TS',            ip: '100.79.76.95',  USE_LIVE: true },
+  { name: 'NITEL INJ',          ip: null,            USE_LIVE: false },
+  { name: 'NRC ISS',            ip: null,             USE_LIVE: false },
+  { name: 'NSUKA UNN ISS',      ip: '100.122.151.22', USE_LIVE: true },
+  { name: 'NEW ABEOKUTA TS',    ip: '100.69.131.27',   USE_LIVE: true },
+  { name: 'OBAWOLE ISS',        ip: null,             USE_LIVE: false },
+  { name: 'ODI OLOWO ISS',      ip: null,             USE_LIVE: false },
+  { name: 'ODOGUNYAN ISS',      ip: null,             USE_LIVE: false },
+  { name: 'OGBA ISS',           ip: null,             USE_LIVE: false },
+  { name: 'OGUDU ISS',          ip: null,             USE_LIVE: false },
+  { name: 'OJERE TS',           ip: '100.115.36.103',   USE_LIVE: true },
+  { name: 'OJERE TS 1',         ip: null,             USE_LIVE: false },
+  { name: 'OJODU ISS',          ip: null,             USE_LIVE: false },
+  { name: 'OPEBI ISS',          ip: null,             USE_LIVE: false },
+  { name: 'OPP MONDAY MKT',     ip: '100.118.14.108',   USE_LIVE: true },
+  { name: 'OTA TS',             ip: '100.125.168.121',  USE_LIVE: true },
+  { name: 'OTA TS 2',           ip: '100.123.170.114',   USE_LIVE: true },
+  { name: 'OWORO TS',           ip: null,             USE_LIVE: false },
+  { name: 'OWORO TS 1',         ip: null,             USE_LIVE: false },
+  { name: 'OWORO TS 2',         ip: null,             USE_LIVE: false },
+  { name: 'PAPALANTO TS',       ip: '100.66.35.120',  USE_LIVE: true },
+  { name: 'POWER HOUSE',        ip: null,             USE_LIVE: false },
+  { name: 'PTC ISS',            ip: null,             USE_LIVE: false },
+  //{ name: 'RANKAZA',            ip: null,             USE_LIVE: false },
+  { name: 'SATELLITE INJ',      ip: null,             USE_LIVE: false },
+  { name: 'SHONGO ISS',         ip: null,             USE_LIVE: false },
+  { name: 'TASHAN DUKKU ISS',   ip: null,             USE_LIVE: false },
+  { name: "THINKER'S CORNER",   ip: null,             USE_LIVE: false },
+  { name: 'TRANS-EKULU',        ip: '100.80.78.89',   USE_LIVE: true },
+  { name: 'TURKISH INTL',       ip: '100.81.192.114',  USE_LIVE: true },
+  { name: 'UGWUAJI TS',         ip: '100.99.175.37',  USE_LIVE: true },
+  { name: 'UNIJOS ISS',         ip: null,             USE_LIVE: false },
+  { name: 'VGC INJECTION',      ip: null,             USE_LIVE: false },
+  { name: 'VILLA STATE HOUSE',  ip: null,             USE_LIVE: false },
+  { name: 'WATERFRONT INJ',     ip: null,             USE_LIVE: false },
+  { name: 'WUYE BY FGC',        ip: null,             USE_LIVE: false },
+  { name: 'WUYE BY HOTEL 2020', ip: '100.107.110.63', USE_LIVE: true },
+  //{ name: 'YANKABAB',           ip: null,             USE_LIVE: false },
+  
+];
+
+// ─── DEDUPLICATE STATIONS ─────────────────────────────────────
+var seen_names = {};
+STATION_CONFIG = STATION_CONFIG.filter(function(s) {
+  if (seen_names[s.name]) {
+    console.warn("Duplicate station removed:", s.name);
+    return false;
+  }
+  seen_names[s.name] = true;
+  return true;
+});
+// ─── STATE ───────────────────────────────────────────────────
+// Each station has one state object
+var STATE = {};
+
+// Command state per station: null | 'confirm-ctrl' | 'confirm-rs485' | 'confirm-nodered' | 'doing'
+var CMD = {};
+
+// Diag results per station: { temp: {ok,msg}, ... }
+var DIAG = {};
+
+// ─── MOCK DATA HELPERS ───────────────────────────────────────
+function hashCode(str) {
+  var h = 0;
+  for (var i = 0; i < str.length; i++) {
+    h = (h << 5) - h + str.charCodeAt(i);
+    h = h & h;
+  }
+  return Math.abs(h);
+}
+
+function mockMetrics(name) {
+  var h = hashCode(name);
+  var temp = 35 + (h % 50);
+  var disk = 20 + ((h * 7) % 65);
+  var cpu  = 5  + ((h * 13) % 70);
+  var mem  = 10 + ((h * 11) % 60);
+  var data = 5000 + ((h * 17) % 150000);
+  var weeks = (h * 3) % 10;
+  var days  = (h * 7) % 7;
+  return {
+    temperature:  temp,
+    disk_usage:   disk + '%',
+    cpu_usage:    cpu.toFixed(1),
+    memory_usage: mem.toFixed(1),
+    data_usage:   data.toFixed(2),
+    uptime:       'up ' + weeks + ' weeks, ' + days + ' days'
+  };
+}
+
+function mockStatus(name) {
+  var h = hashCode(name);
+  var online    = (h % 8) > 1; // ~75% online for mocks
+  var meters    = (h % 7) + 1;
+  var streaming = online ? ((h * 3) % (meters + 1)) : 0;
+  return {
+    online:           online,
+    total_meters:     meters,
+    streaming_meters: streaming
+  };
+}
+
+// ─── INIT STATE ──────────────────────────────────────────────
+function initState() {
+  STATE = {};
+  CMD   = {};
+  DIAG  = {};
+
+  STATION_CONFIG.forEach(function(cfg) {
+    var m  = mockMetrics(cfg.name);
+    var st = mockStatus(cfg.name);
+    var h  = hashCode(cfg.name);
+
+    STATE[cfg.name] = {
+      name:      cfg.name,
+      ip:        cfg.ip,
+      USE_LIVE:  cfg.USE_LIVE,
+      // Start with mock values; overwritten by real API when USE_LIVE=true
+      status: 'unknown',
+      temp: null,
+      uptime: null,
+      storage:   cfg.USE_LIVE && cfg.ip ? null : parseInt(m.disk_usage),
+      cpu: null, // always start empty
+      memory:    cfg.USE_LIVE && cfg.ip ? null : parseFloat(m.memory_usage),
+      data_kb:   cfg.USE_LIVE && cfg.ip ? null : Math.round(parseFloat(m.data_usage) / 1024),
+      meters:    cfg.USE_LIVE && cfg.ip ? null : st.total_meters,
+      streaming: cfg.USE_LIVE && cfg.ip ? null : st.streaming_meters,
+      seen:      cfg.USE_LIVE && cfg.ip ? 'Pending' : 'just now',
+      alerts:    []
+    };
+
+    DIAG[cfg.name] = {};
+    CMD[cfg.name]  = null;
+
+    computeAlerts(cfg.name);
+  });
+}
+
+function computeAlerts(name) {
+  var s = STATE[name];
+  if (!s) return;
+  s.alerts = [];
+  if (s.temp !== null && s.temp >= THRESH + 10) s.alerts.push('temp_critical');
+  else if (s.temp !== null && s.temp >= THRESH) s.alerts.push('temp_high');
+  if (s.storage !== null && s.storage >= 90) s.alerts.push('storage_full');
+}
+
+function apiCall(ip, path, extras) {
+  var url = BACKEND + '?ip=' + encodeURIComponent(ip) + '&path=' + encodeURIComponent(path);
+
+  if (extras) {
+    Object.keys(extras).forEach(function(k) {
+      url += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(extras[k]);
+    });
+  }
+
+  console.log("CALLING BACKEND:", url);
+
+  var controller = new AbortController();
+  var timeout = setTimeout(function() {
+    controller.abort();
+  }, 5000); // 5 sec timeout
+
+  return fetch(url, { signal: controller.signal })
+    .then(function(res) {
+      clearTimeout(timeout);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .catch(function(err) {
+      if (err.name === 'AbortError') {
+        throw new Error('Timeout');
+      }
+      throw err;
+    });
+}
+function restartDevice(ip) {
+  if (!confirm("Restart this device?")) return;
+
+  apiCall(ip, 'restart_xb1')
+    .then(data => {
+      console.log("Restart Device:", data);
+      alert("Device restarting...");
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Failed to restart device");
+    });
+}
+
+function restartNode(ip) {
+  if (!confirm("Restart Node-RED?")) return;
+
+  apiCall(ip, 'restart_node')
+    .then(data => {
+      console.log("Restart Node:", data);
+      alert("Node-RED restarting...");
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Failed to restart node");
+    });
+}
+
+function getTodayUsages(payload) {
+  if (!payload) return null;
+
+  function getLastDay(iface) {
+    if (!payload[iface] || !payload[iface].daily) return 0;
+
+    var days = payload[iface].daily;
+    if (!days.length) return 0;
+
+    var today = days[days.length - 1];
+
+    return today.total || ((today.rx || 0) + (today.tx || 0)) || 0;
+  }
+
+  return {
+    wlan: getLastDay('wlan0'),
+    eth:  getLastDay('eth0')
+  };
+}
+// ─── DIAGNOSTIC BUTTONS ──────────────────────────────────────
+// Called when any health-check button is clicked
+function runDiag(name, key) {
+  var s = STATE[name];
+  if (!s) return;
+
+  // Show loading
+  DIAG[name][key] = { status: 'loading', msg: key.toUpperCase() + ': Checking...' };
+  renderDiagBox(name);
+
+  if (s.USE_LIVE && s.ip) {
+    // ── REAL API ─────────────────────────────────────────────
+    var path = (key === 'wifi') ? 'vnstat' : 'metrics';
+
+    apiCall(s.ip, path)
+      .then(function(data) {
+        var result = parseDiag(key, data, s);
+        // Update state with fresh values
+        if (key === 'temp' || key === 'uptime' || key === 'storage' || key === 'cpu' || key === 'health') {
+          applyMetrics(name, data);
+        }
+        if (key === 'wifi') {
+            console.log("VNSTAT RAW:", data);
+            console.log("Parsed WIFI usage:", getTodayUsages(data));
+            // data_usage = getTodayUsages(data)
+            // wifi_usage = data_usage !== null ? (data_usage.wlan / (1024 * 1024)).toFixed(2) : 'N/A';
+            // ethernet_usage = data_usage !== null ? (data_usage.eth / (1024 * 1024)).toFixed(2) : 'N/A';
+          applyVnstat(name, data);
+        } 
+        DIAG[name][key] = result;
+        renderDiagBox(name);
+        renderHealthPills(name);
+        updateStats();
+      })
+      .catch(function(err) {
+        DIAG[name][key] = { status: 'err', msg: key.toUpperCase() + ': ERROR - ' + err.message };
+        renderDiagBox(name);
+      });
+
+  } else {
+    // ── MOCK ─────────────────────────────────────────────────
+    setTimeout(function() {
+      var result = parseDiagMock(key, s);
+      DIAG[name][key] = result;
+      renderDiagBox(name);
+    }, 400 + Math.floor(Math.random() * 400));
+  }
+}
+
+// Run all diag checks at once
+function runAllDiag(name) {
+  var s = STATE[name];
+  if (!s) return;
+
+  showToast('Running all checks on ' + name + '...', 'blue');
+
+  if (s.USE_LIVE && s.ip) {
+    // Fetch metrics and vnstat in parallel, then parse all
+    var metricsPromise = apiCall(s.ip, 'metrics');
+    var vnstatPromise  = apiCall(s.ip, 'vnstat');
+
+    // Set all to loading first
+    ['temp', 'uptime', 'storage', 'cpu', 'wifi', 'health'].forEach(function(k) {
+      DIAG[name][k] = { status: 'loading', msg: k.toUpperCase() + ': Checking...' };
+    });
+    renderDiagBox(name);
+
+    metricsPromise.then(function(data) {
+      STATE[name].online = true;
+      applyMetrics(name, data);
+      ['temp', 'uptime', 'storage', 'cpu', 'health'].forEach(function(k) {
+        DIAG[name][k] = parseDiag(k, data, STATE[name]);
+      });
+      renderDiagBox(name);
+      renderHealthPills(name);
+      updateStats();
+    }).catch(function(err) {
+  //  mark device OFFLINE
+  STATE[name].status = 'offline';
+  STATE[name].seen = 'unreachable';
+
+  ['temp', 'uptime', 'storage', 'cpu', 'health'].forEach(function(k) {
+    DIAG[name][k] = { status: 'err', msg: k.toUpperCase() + ': ERROR - ' + err.message };
+  });
+
+  renderDiagBox(name);
+  renderCards(); 
+});
+
+    vnstatPromise.then(function(data) {
+      console.log("VNSTAT RAW:", data);
+      applyVnstat(name, data);
+      DIAG[name]['wifi'] = parseDiag('wifi', data, STATE[name]);
+      renderDiagBox(name);
+    }).catch(function(err) {
+  STATE[name].status = 'offline'; 
+
+  DIAG[name]['wifi'] = { status: 'err', msg: 'WIFI: ERROR - ' + err.message };
+
+  renderDiagBox(name);
+  renderDevices();
+});
+
+    // RS485, voltage, stream — from status endpoint (pending)
+  
+    renderDiagBox(name);
+
+  } else {
+    // Mock all
+    setTimeout(function() {
+      ['temp', 'uptime', 'storage', 'cpu', 'wifi', 'health'].forEach(function(k) {
+        DIAG[name][k] = parseDiagMock(k, STATE[name]);
+      });
+      renderDiagBox(name);
+    }, 600);
+  }
+}
+
+function getTodayWifiUsage(payload) {
+  if (!payload || !payload.wlan0 || !payload.wlan0.daily) return 0;
+
+  var days = payload.wlan0.daily;
+  if (!days.length) return 0;
+
+  var today = days[days.length - 1];
+
+  return today.total || ((today.rx || 0) + (today.tx || 0));
+}
+// Parse diag result from real /metrics data
+function parseDiag(key, data, s) {
+  var msg, st;
+
+  if (key === 'temp') {
+    var t = parseFloat(data.temperature);
+    var hot = t >= THRESH, crit = t >= THRESH + 10;
+    st  = crit ? 'err' : hot ? 'warn' : 'ok';
+    msg = 'TEMP: ' + t + '\u00b0C — ' + (crit ? 'Critical' : hot ? 'High' : 'Normal');
+
+  } else if (key === 'uptime') {
+    msg = 'UPTIME: ' + (data.uptime || 'Unknown');
+    st  = 'ok';
+
+  } else if (key === 'storage') {
+    var pct = parseInt(String(data.disk_usage).replace('%', ''));
+    st  = pct >= 90 ? 'err' : pct >= 80 ? 'warn' : 'ok';
+    msg = 'STORAGE: ' + pct + '% — ' + (pct >= 90 ? 'Critical' : pct >= 80 ? 'High' : 'Healthy');
+
+  } else if (key === 'cpu') {
+    var c = parseFloat(data.cpu_usage);
+
+    if (isNaN(c)) {
+      st  = 'warn';
+      msg = 'CPU: N/A — No data';
+    } else {
+      st  = c >= 90 ? 'err' : c >= 70 ? 'warn' : 'ok';
+      msg = 'CPU: ' + c + '% — ' + (c >= 90 ? 'Overloaded' : c >= 70 ? 'High' : 'Normal');
+    }
+
+  }else if (key === 'wifi') {
+
+   var usage = getTodayUsages(data);
+
+   if (!usage) {
+    st  = 'warn';
+    msg = 'WIFI: No data';
+   } else {
+    // Convert to MB (backend recommendation)
+    var wifiMB = usage.wlan ? (usage.wlan / 1000000).toFixed(2) : 0;
+    var ethMB  = usage.eth  ? (usage.eth  / 1000000).toFixed(2) : 0;
+
+    msg = 'WIFI: ' + wifiMB + ' MB used today | ETHERNET: ' + ethMB + ' MB used today';
+    st  = (wifiMB == 0 && ethMB == 0) ? 'warn' : 'ok';
+   }}
+
+   else if (key === 'health') {
+    var issues = [];
+
+    if (parseFloat(data.temperature) >= THRESH) issues.push('Temp high');
+    if (parseInt(String(data.disk_usage).replace('%', '')) >= 80) issues.push('Storage high');
+    if (parseFloat(data.cpu_usage) >= 90) issues.push('CPU high');
+
+    st  = issues.length ? 'warn' : 'ok';
+    msg = 'HEALTH: ' + (issues.length ? issues.join(', ') : 'All nominal');
+
+  } else {
+    msg = key.toUpperCase() + ': OK';
+    st  = 'ok';
+  }
+
+  return { status: st, msg: msg };
+}
+
+// Parse diag result from mock data
+function parseDiagMock(key, s) {
+  var msg, st;
+  if (key === 'temp') {
+    var t = s.temp || 0;
+    var hot = t >= THRESH, crit = t >= THRESH + 10;
+    st  = crit ? 'err' : hot ? 'warn' : 'ok';
+    msg = 'TEMP: ' + t + '\u00b0C \u2014 ' + (crit ? 'Critical' : hot ? 'High' : 'Normal') + ' (mock)';
+  } else if (key === 'uptime') {
+    msg = 'UPTIME: ' + (s.uptime || 'N/A') + ' (mock)';
+    st  = 'ok';
+  } else if (key === 'storage') {
+    var pct = s.storage || 0;
+    st  = pct >= 90 ? 'err' : pct >= 80 ? 'warn' : 'ok';
+    msg = 'STORAGE: ' + pct + '% \u2014 ' + (pct >= 90 ? 'Critical' : pct >= 80 ? 'High' : 'Healthy') + ' (mock)';
+  } else if (key === 'cpu') {
+    var c = s.cpu || 0;
+    st  = c >= 90 ? 'err' : c >= 70 ? 'warn' : 'ok';
+    msg = 'CPU: ' + c + '% (mock)';
+  } else if (key === 'wifi') {
+  var wifi = (s.data_kb || 0) / 1024; // fake MB
+  var eth  = wifi * 0.5;
+
+  msg = 'WIFI: ' + wifi.toFixed(1) + ' MB used today | ETHERNET: ' + eth.toFixed(1) + ' MB used today (mock)';
+  st  = 'ok';
+}
+   else if (key === 'health') {
+    var iss = s.alerts ? s.alerts.length : 0;
+    st  = iss ? 'warn' : 'ok';
+    msg = 'HEALTH: ' + (iss ? iss + ' issue(s)' : 'All nominal') + ' (mock)';
+  } else {
+    msg = key.toUpperCase() + ': OK (mock)';
+    st  = 'ok';
+  }
+  return { status: st, msg: msg };
+}
+
+function clearDiag(name) {
+  DIAG[name] = {};
+  renderDiagBox(name);
+}
+
+// Apply /metrics response to state
+function applyMetrics(name, data) {
+  var s = STATE[name];
+  if (!s) return;
+
+  s.temp    = Math.round(parseFloat(data.temperature));
+  s.uptime  = shortenUptime(data.uptime || '');
+  s.storage = parseInt(String(data.disk_usage).replace('%', ''));
+
+ if (!isNaN(parseFloat(data.cpu_usage))) {
+  s.cpu = parseFloat(data.cpu_usage);
+} else {
+  s.cpu = null;
+}
+  
+
+  s.memory  = parseFloat(data.memory_usage);
+  s.data_kb = Math.round(parseFloat(data.data_usage) / 1024);
+  s.status  = 'online';
+  s.seen    = 'just now';
+  s.seenTs  = Date.now();
+  computeAlerts(name);
+}
+// Apply /vnstat response to state
+function applyVnstat(name, data) {
+  var s = STATE[name];
+  if (!s) return;
+
+  var usage = getTodayUsages(data);
+  if (!usage) return;
+
+  // store in MB directly (cleaner)
+  s.wifi_mb = usage.wlan ? (usage.wlan / 1000000) : 0;
+  s.eth_mb  = usage.eth  ? (usage.eth  / 1000000) : 0;
+}
+
+// ─── CONTROL BUTTONS ─────────────────────────────────────────
+function confirmCmd(name, mode) {
+  CMD[name] = 'confirm-' + mode;
+  renderCmdArea(name);
+}
+
+function cancelCmd(name) {
+  CMD[name] = null;
+  renderCmdArea(name);
+}
+
+function doCmd(name, mode) {
+  var s = STATE[name];
+  if (!s) return;
+
+  var pathMap = {
+  ctrl: 'restart_xb1',
+  rs485: 'rs485_reset',
+  nodered: 'restart_node'
+};
+  var lblMap  = {
+  ctrl: 'Device',
+  //rs485: 'RS485',
+  nodered: 'Firmware'
+};
+
+  CMD[name] = 'doing';
+  renderCmdArea(name);
+
+  if (s.USE_LIVE && s.ip) {
+    // ── REAL ──
+    apiCall(s.ip, pathMap[mode])
+      .then(function(data) {
+        if (mode === 'ctrl' || mode === 'nodered') {
+          // Wait 25s for reboot then check once
+          showToast(name + ' \u2014 Restarting, waiting for reboot...', 'blue');
+          CMD[name] = 'waiting';
+          renderCmdArea(name);
+          setTimeout(function() {
+            apiCall(s.ip, 'metrics')
+              .then(function(mdata) {
+                applyMetrics(name, mdata);
+                CMD[name] = null;
+                renderCard(name);
+                updateStats();
+                showToast(name + ' \u2014 Device is back online!', 'green');
+              })
+              .catch(function() {
+                s.status = 'offline';
+                CMD[name] = null;
+                renderCard(name);
+                updateStats();
+                showToast(name + ' \u2014 Device offline after restart', 'orange');
+              });
+          }, 25000);
+        } else {
+          CMD[name] = null;
+          renderCmdArea(name);
+          showToast(name + ' \u2014 ' + lblMap[mode] + ' reset sent', 'green');
+        }
+      })
+      .catch(function(err) {
+        CMD[name] = null;
+        renderCmdArea(name);
+        showToast(name + ' \u2014 Command failed: ' + err.message, 'orange');
+      });
+  } else {
+    // ── MOCK ──
+    setTimeout(function() {
+      if (mode === 'ctrl') { s.status = 'online'; s.seen = 'just now'; }
+      CMD[name] = null;
+      renderCard(name);
+      updateStats();
+      showToast(name + ' \u2014 ' + lblMap[mode] + ' restarted (mock)', 'green');
+    }, 2000);
+  }
+}
+
+function doForcePush(name) {
+  var s = STATE[name];
+  if (!s) return;
+
+  showToast(name + ' \u2014 Pushing data...', 'blue');
+
+  if (s.USE_LIVE && s.ip) {
+    apiCall(s.ip, 'force_push')
+      .then(function(data) {
+        showToast(name + ' \u2014 ' + (data.message || 'Data pushed successfully'), 'green');
+      })
+      .catch(function(err) {
+        showToast(name + ' \u2014 Push failed: ' + err.message, 'orange');
+      });
+  } else {
+    setTimeout(function() {
+      showToast(name + ' \u2014 Force push sent (mock)', 'green');
+    }, 800);
+  }
+}
+
+// ─── DOWNLOAD ────────────────────────────────────────────────
+function doDownload() {
+  var stName = document.getElementById('dl-station').value;
+  var pBtn   = document.querySelector('#period-btns .btn.on');
+  var period = pBtn ? pBtn.dataset.p : 'daily';
+  var msg    = document.getElementById('dl-msg');
+  var s      = stName ? STATE[stName] : null;
+
+  if (msg) msg.textContent = 'Preparing...';
+
+  if (s && s.USE_LIVE && s.ip) {
+    if (msg) msg.textContent = 'Fetching from device...';
+    apiCall(s.ip, 'sqlite', { period: period })
+      .then(function(data) {
+        var content  = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+        var filename = stName.replace(/[^a-zA-Z0-9]/g, '_') + '_' + period + '.sql';
+        downloadFile(content, filename, 'text/plain');
+        if (msg) msg.textContent = 'Downloaded: ' + filename;
+        showToast(filename + ' downloaded (live data)', 'green');
+      })
+      .catch(function(err) {
+        if (msg) msg.textContent = 'Live fetch failed: ' + err.message;
+        showToast('Fetch failed - ' + err.message, 'orange');
+      });
+  } else {
+    // Build CSV from state
+    var stations = stName ? (STATE[stName] ? [STATE[stName]] : []) : Object.values(STATE);
+    var rows = ['Station,Status,Temp_C,Uptime,Storage_Pct,Data_KB,Meters,Streaming,Source'];
+    stations.forEach(function(st) {
+      rows.push([
+        '"' + st.name + '"',
+        st.status, st.temp, '"' + (st.uptime || '') + '"',
+        st.storage, st.data_kb, st.meters, st.streaming,
+        (st.USE_LIVE && st.ip ? 'live' : 'mock')
+      ].join(','));
+    });
+    var fname = (stName || 'ALL_STATIONS').replace(/[^a-zA-Z0-9]/g, '_') + '_' + period + '.csv';
+    downloadFile(rows.join('\n'), fname, 'text/csv');
+    if (msg) msg.textContent = 'Downloaded: ' + fname + ' (mock data)';
+    showToast(fname + ' downloaded', 'green');
+  }
+}
+
+function downloadFile(content, filename, mime) {
+  var blob = new Blob([content], { type: mime });
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ─── POLLING ─────────────────────────────────────────────────
+var pollTimer = null;
+
+async function pollInBatches(batchSize = 10) {
+  for (let i = 0; i < STATION_CONFIG.length; i += batchSize) {
+    let batch = STATION_CONFIG.slice(i, i + batchSize);
+
+    await Promise.allSettled(
+      batch.map(cfg => {
+        if (!cfg.ip) return Promise.resolve();
+
+        return apiCall(cfg.ip, 'metrics')
+          .then(data => {
+            applyMetrics(cfg.name, data);
+            renderCard(cfg.name);   // IMPORTANT: keep UI updating
+          })
+          .catch(() => {
+            if (STATE[cfg.name]) {
+              STATE[cfg.name].status = 'offline';
+              renderCard(cfg.name);
+            }
+          });
+      })
+    );
+  }
+
+  updateStats(); // update stats after batch completes
+}
+
+
+function pollLive() {
+  console.log("POLL LIVE STARTED");
+
+  var selected = document.getElementById('station-select').value;
+
+  if (!selected || selected === 'ALL') {
+    pollInBatches(10);
+
+  } else {
+    var cfg = STATION_CONFIG.find(function(c) {
+      return c.name === selected && c.ip;
+    });
+
+    if (!cfg) return;
+
+    apiCall(cfg.ip, 'metrics')
+      .then(function(data) {
+        var s = STATE[cfg.name];
+        if (!s) return;
+
+        s.status = 'online';
+        s.seenTs = Date.now();
+
+        applyMetrics(cfg.name, data);
+        renderCard(cfg.name);
+        updateStats();
+      })
+      .catch(function() {
+        var s = STATE[cfg.name];
+        if (!s) return;
+
+        s.status = 'offline';
+        renderCard(cfg.name);
+        updateStats();
+      });
+
+    setTimeout(function() {
+      var s = STATE[cfg.name];
+      if (!s) return;
+
+      if (s.status === 'online') {
+        if (!s.seenTs || (Date.now() - s.seenTs > 15000)) {
+          s.status = 'offline';
+          renderCard(cfg.name);
+          updateStats();
+        }
+      }
+    }, 1000);
+
+    var ts = document.getElementById('sync-ts');
+    if (ts) ts.textContent = 'Last sync ' + new Date().toLocaleTimeString();
+  }
+} 
+
+// ✅ NOW OUTSIDE
+function refreshAll() {
+  showToast('Refreshing selected station...', 'blue');
+  pollLive();
+  setTimeout(function() {
+    showToast('All live stations refreshed', 'green');
+  }, 1000);
+}
+ 
+function startPolling() {
+  var selected = document.getElementById('station-select').value;
+  if (!selected) return; //  don’t poll if nothing selected
+
+  pollLive();
+
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(pollLive, 10000);
+}
+function stopPolling() {
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+}
+// ─── RENDER: SINGLE CARD ─────────────────────────────────────
+function renderCard(name) {
+  var el = document.getElementById('card-' + safeid(name));
+  if (!el) return;
+  var newEl = document.createElement('div');
+  newEl.innerHTML = buildCard(STATE[name]);
+  el.parentNode.replaceChild(newEl.firstChild, el);
+}
+
+function renderCmdArea(name) {
+  var el = document.getElementById('cmd-' + safeid(name));
+  if (!el) return;
+  el.innerHTML = buildCmdArea(name);
+}
+
+function renderDiagBox(name) {
+  var el = document.getElementById('dbox-' + safeid(name));
+  if (!el) return;
+  el.innerHTML = buildDiagBox(name);
+}
+
+function renderHealthPills(name) {
+  var el = document.getElementById('hp-' + safeid(name));
+  if (!el) return;
+  el.innerHTML = buildHealthPills(STATE[name]);
+}
+
+// ─── BUILD HTML ───────────────────────────────────────────────
+function safeid(name) {
+  return name.replace(/[^a-zA-Z0-9]/g, '-');
+}
+
+function buildLiveTag(s) {
+  if (!s.USE_LIVE || !s.ip) {
+    return '<span class="live-tag" style="background:rgba(255,255,255,.05);color:var(--text3)">MOCK</span>';
+  }
+  if (s.status === 'unknown') {
+    return '<span class="live-tag" style="background:var(--blue-d);color:var(--blue)">CONNECTING</span>';
+  }
+  if (s.status === 'online') {
+    return '<span class="live-tag" style="background:var(--green-d);color:var(--green)">&#9679; LIVE</span>';
+  }
+  return '<span class="live-tag" style="background:var(--orange-d);color:var(--orange)">OFFLINE</span>';
+}
+
+function buildHealthPills(s) {
+  var isOn = s.status === 'online';
+
+  // Temp pill
+  var hot  = s.temp !== null && s.temp >= THRESH;
+  var crit = s.temp !== null && s.temp >= THRESH + 10;
+  var td   = s.temp === null ? 'hd-off' : crit ? 'hd-err' : hot ? 'hd-warn' : 'hd-ok';
+  var tv   = s.temp === null ? '&mdash;' : s.temp + '&deg;C';
+  var tc   = s.temp === null ? 'var(--text3)' : crit ? 'var(--red)' : hot ? 'var(--orange)' : 'var(--green)';
+
+  // Storage pill
+  var sd   = s.storage === null ? 'hd-off' : s.storage >= 90 ? 'hd-err' : s.storage >= 80 ? 'hd-warn' : 'hd-ok';
+  var sv   = s.storage === null ? '&mdash;' : s.storage + '%';
+  var sc   = s.storage === null ? 'var(--text3)' : s.storage >= 90 ? 'var(--red)' : s.storage >= 80 ? 'var(--orange)' : 'var(--green)';
+
+  // Status pill
+  var od   = s.status === 'online' ? 'hd-ok' : s.status === 'unknown' ? 'hd-warn' : 'hd-err';
+  var ov   = s.status === 'online' ? 'Online' : s.status === 'unknown' ? 'Pending' : 'Offline';
+  var oc   = s.status === 'online' ? 'var(--green)' : s.status === 'unknown' ? 'var(--orange)' : 'var(--red)';
+
+  // Meters pill
+  var m  = s.meters, str = s.streaming;
+  var md = m === null ? 'hd-off' : m === 0 ? 'hd-off' : str === 0 ? 'hd-err' : str < m ? 'hd-warn' : 'hd-ok';
+  var mv = m === null ? '&mdash;' : m === 0 ? 'None' : str + '/' + m;
+  var mc = m === null ? 'var(--text3)' : m === 0 ? 'var(--text3)' : str === 0 ? 'var(--red)' : str < m ? 'var(--orange)' : 'var(--green)';
+
+  function pill(dot, lbl, val, col) {
+    return '<div class="h-pill"><span class="h-dot ' + dot + '"></span>'
+      + '<p class="h-lbl">' + lbl + '</p>'
+      + '<p class="h-val" style="color:' + col + '">' + val + '</p></div>';
+  }
+
+  return pill(od, 'STATUS', ov, oc)
+    + pill(td, 'CPU TEMP', tv, tc)
+    + pill(sd, 'STORAGE', sv, sc)
+    + pill(md, 'METERS', mv, mc);
+}
+
+function buildCmdArea(name) {
+  var nesc = name.replace(/'/g, "\\'");
+   var cs = CMD[name]; 
+  if (!cs) {
+   return '<div class="btn-row">'
+ + '<button class="btn btn-xs btn-danger" onclick="restartDevice(getIP(\'' + nesc + '\'))">&#8635; Restart Device</button>'
++ '<button class="btn btn-xs btn-warning" onclick="confirmCmd(\'' + nesc + '\',\'rs485\')">RS485 Reset</button>'
++ '<button class="btn btn-xs btn-warning" onclick="restartNode(getIP(\'' + nesc + '\'))">&#8634; Firmware</button>'
++ '<button class="btn btn-xs btn-green" onclick="doForcePush(\'' + nesc + '\')">&#8679; Force Push</button>'
++ '</div>';
+  }
+  if (cs.indexOf('confirm-') === 0) {
+    var mode = cs.replace('confirm-', '');
+    var lbl =
+  mode === 'ctrl' ? 'Restart controller?' :
+  'Restart Node-RED?';
+    return '<div class="confirm-row">'
+      + '<span class="confirm-txt">&#9888; ' + lbl + '</span>'
+      + '<button class="btn btn-xs btn-danger" onclick="doCmd(\'' + name.replace(/'/g, "\\'") + '\',\'' + mode + '\')">Confirm</button>'
+      + '<button class="btn btn-xs btn-ghost" onclick="cancelCmd(\'' + name.replace(/'/g, "\\'") + '\')">Cancel</button>'
+      + '</div>';
+  }
+  if (cs === 'waiting') {
+    return '<p style="font-size:12px;color:var(--orange);font-style:italic">&#8635; Waiting for device to reboot...</p>';
+  }
+  return '<p style="font-size:12px;color:var(--text2);font-style:italic">&#8635; Working...</p>';
+}
+
+function buildDiagBox(name) {
+  var d = DIAG[name] || {};
+  var keys = ['temp', 'uptime', 'storage', 'cpu', 'wifi', 'health'];
+  var hasAny = keys.some(function(k) { return d[k]; });
+  if (!hasAny) {
+    return '<p class="d-empty">Click a check button above to run diagnostics.</p>';
+  }
+  var lines = [];
+  keys.forEach(function(k) {
+    if (!d[k]) return;
+    var r = d[k];
+    var cls = r.status === 'loading' ? 'd-loading' : r.status === 'ok' ? 'd-ok' : r.status === 'warn' ? 'd-warn' : 'd-err';
+    lines.push('<div class="diag-line"><span class="' + cls + '">' + r.msg + '</span></div>');
+  });
+  return lines.join('');
+}
+
+function buildCard(s) {
+  var isOn = s.status === 'online';
+  var id   = safeid(s.name);
+  var nesc = s.name.replace(/'/g, "\\'");
+
+  // Meter dots
+  var dotHtml = '';
+  if (s.meters !== null && s.meters > 0) {
+    var max = Math.min(s.meters, 10);
+    for (var i = 0; i < max; i++) {
+      dotHtml += '<span class="mdot ' + (i < s.streaming ? 'mdot-on' : 'mdot-off') + '"></span>';
+    }
+  }
+
+  // Stream tag
+  var stTag = '';
+  if (s.meters !== null) {
+    if (s.meters === 0) {
+      stTag = '<span class="stream-tag st-none">No meters</span>';
+    } else if (s.streaming === 0) {
+      stTag = '<span class="stream-tag st-none">None streaming</span>';
+    } else if (s.streaming < s.meters) {
+      stTag = '<span class="stream-tag st-partial">' + s.streaming + '/' + s.meters + ' streaming</span>';
+    } else {
+      stTag = '<span class="stream-tag st-full">All streaming</span>';
+    }
+  }
+
+  // Alert chips
+  var chipHtml = '';
+  s.alerts.forEach(function(a) {
+    var info = { temp_high: {l:'High Temp',c:'chip-o'}, temp_critical: {l:'Critical Temp',c:'chip-r'}, storage_full: {l:'Storage High',c:'chip-o'} };
+    var d = info[a] || { l: a, c: 'chip-o' };
+    chipHtml += '<span class="chip ' + d.c + '">' + d.l + '</span>';
+  });
+
+  var html = '';
+  html += '<div class="ctrl-card" id="card-' + id + '">';
+  html += '<div class="card-strip ' + (isOn ? 'strip-on' : 'strip-off') + '"></div>';
+
+  // Head
+  html += '<div class="card-head">';
+  html += '<div>';
+  html += '<p class="card-id">' + s.name + '</p>';
+  html += '<p class="card-ip">' + (s.ip || 'No IP assigned') + '</p>';
+  html += '</div>';
+  html += '<div class="card-head-r">';
+  html += buildLiveTag(s);
+  html += '<div class="status-row">';
+  html += '<span class="s-dot ' + (isOn ? 'sd-on' : 'sd-off') + '"></span>';
+  html += '<span style="color:' + (isOn ? 'var(--green)' : 'var(--text3)') + '">' + (isOn ? 'Online' : 'Offline') + '</span>';
+  html += '</div></div></div>';
+
+  // Health pills
+  html += '<div class="health-row" id="hp-' + id + '">';
+  html += buildHealthPills(s);
+  html += '</div>';
+
+  // Meters
+  if (s.meters !== null) {
+    html += '<div class="meters-row">';
+    html += '<div style="display:flex;align-items:center;gap:8px">';
+    html += '<div class="m-dots">' + dotHtml + '</div>';
+    html += '<p style="font-size:12px;color:var(--text2)"><strong style="color:var(--text)">' + (s.meters || 0) + '</strong> meter' + (s.meters !== 1 ? 's' : '') + '</p>';
+    html += '</div>' + stTag + '</div>';
+  }
+
+  // Alert chips
+  if (chipHtml) {
+    html += '<div class="alert-chips">' + chipHtml + '</div>';
+  }
+
+  // Footer
+  html += '<div class="card-footer">';
+
+  // Control buttons
+  html += '<p class="sec-lbl">Control</p>';
+  html += '<div id="cmd-' + id + '">';
+html += buildCmdArea(s.name);
+
+// BUTTONS
+
+html += '</div>';
+
+  // Diagnostic buttons
+  html += '<p class="sec-lbl" style="margin-top:10px">Health Checks</p>';
+  html += '<div class="btn-row">';
+  html += '<button class="btn btn-xs" onclick="runDiag(\'' + nesc + '\',\'temp\')">&#127777; Temp</button>';
+  html += '<button class="btn btn-xs" onclick="runDiag(\'' + nesc + '\',\'uptime\')">&#9201; Uptime</button>';
+  html += '<button class="btn btn-xs" onclick="runDiag(\'' + nesc + '\',\'storage\')">&#128190; Storage</button>';
+  html += '<button class="btn btn-xs" onclick="runDiag(\'' + nesc + '\',\'cpu\')">&#128187; CPU</button>';
+  html += '</div>';
+  html += '<div class="btn-row">';
+  html += '<button class="btn btn-xs" onclick="runDiag(\'' + nesc + '\',\'wifi\')">&#128246; WiFi</button>';
+  //html += '<button class="btn btn-xs" onclick="runDiag(\'' + nesc + '\',\'stream\')">&#128225; Stream</button>';
+  //html += '<button class="btn btn-xs" onclick="runDiag(\'' + nesc + '\',\'rs485\')">&#128281; RS485</button>';
+ // html += '<button class="btn btn-xs" onclick="runDiag(\'' + nesc + '\',\'voltage\')">&#9889; Voltage</button>';
+  html += '<button class="btn btn-xs btn-blue" onclick="runAllDiag(\'' + nesc + '\')">&#129657; All</button>';
+  html += '<button class="btn btn-xs btn-ghost" onclick="clearDiag(\'' + nesc + '\')">&#10005; Clear</button>';
+  html += '</div>';
+
+  // Diag result box
+  html += '<div class="diag-box" id="dbox-' + id + '">' + buildDiagBox(s.name) + '</div>';
+
+  // Last seen
+  html += '<div class="last-row">';
+  html += '<span class="last-seen">Last seen: ' + s.seen + '</span>';
+  html += '</div>';
+
+  html += '</div>'; // footer
+  html += '</div>'; // card
+  return html;
+}
+
+// ─── RENDER ALL CARDS ─────────────────────────────────────────
+function renderCards() {
+  var search  = (document.getElementById('search-input') ? document.getElementById('search-input').value : '').toLowerCase();
+  var stFilter = document.getElementById('station-select') ? document.getElementById('station-select').value : '';
+  var stStatus = document.getElementById('status-filter') ? document.getElementById('status-filter').value : '';
+
+  var filtered = STATION_CONFIG.filter(function(cfg) {
+    var s = STATE[cfg.name];
+    if (!s) return false;
+    if (stFilter && cfg.name !== stFilter) return false;
+    if (search  && cfg.name.toLowerCase().indexOf(search) === -1) return false;
+    if (stStatus && s.status !== stStatus) return false;
+    return true;
+  });
+
+  var grid = document.getElementById('cards-grid');
+  var fc   = document.getElementById('filter-count');
+
+  if (fc) fc.textContent = filtered.length < STATION_CONFIG.length
+    ? 'Showing ' + filtered.length + ' of ' + STATION_CONFIG.length
+    : STATION_CONFIG.length + ' stations';
+
+  if (!grid) return;
+  if (!filtered.length) {
+    grid.innerHTML = '<p style="color:var(--text2);font-size:13px">No stations match the filter.</p>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(function(cfg) {
+    return buildCard(STATE[cfg.name]);
+  }).join('');
+}
+
+// ─── FILTERS ─────────────────────────────────────────────────
+function filterByStation(name) {
+  // When a station is selected from dropdown, show only that station
+  var search = document.getElementById('search-input');
+  var status = document.getElementById('status-filter');
+  if (search) search.value = '';
+  if (status) status.value = '';
+  renderCards();
+
+  if (name) {
+    // Scroll to the card
+    setTimeout(function() {
+      var el = document.getElementById('card-' + safeid(name));
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 150);
+  }
+}
+
+function applyFilters() {
+  // Clear the station dropdown when typing in search
+  var sel = document.getElementById('station-select');
+  if (sel) sel.value = '';
+  renderCards();
+}
+
+// ─── ALERTS VIEW ─────────────────────────────────────────────
+function renderAlerts() {
+  var el  = document.getElementById('alert-list');
+  if (!el) return;
+
+  var all = [];
+  STATION_CONFIG.forEach(function(cfg) {
+    var s = STATE[cfg.name];
+    if (s && s.alerts.length) {
+      s.alerts.forEach(function(a) { all.push({ s: s, a: a }); });
+    }
+  });
+
+  if (!all.length) {
+    el.innerHTML = '<div class="empty-state"><p style="font-size:36px;margin-bottom:10px">&#9989;</p>'
+      + '<p style="font-size:15px;font-weight:500">No active alerts</p>'
+      + '<p style="font-size:12px;color:var(--text3);margin-top:4px">All controllers operating normally</p></div>';
+    return;
+  }
+
+  var adef = {
+    temp_high:     { l: 'High Temp',     icon: '&#127777;', col: 'var(--orange)', bg: 'var(--orange-d)', msg: 'CPU temperature above threshold. Check ventilation.' },
+    temp_critical: { l: 'Critical Temp', icon: '&#127777;', col: 'var(--red)',    bg: 'var(--red-d)',    msg: 'CPU temperature critically high. Immediate attention required.' },
+    storage_full:  { l: 'Storage High',  icon: '&#128190;', col: 'var(--orange)', bg: 'var(--orange-d)', msg: 'Disk usage above 90%. Clear logs or expand storage.' }
+  };
+
+  el.innerHTML = all.map(function(item) {
+    var s = item.s, a = item.a;
+    var d = adef[a] || { l: a, icon: '&#9888;', col: 'var(--orange)', bg: 'var(--orange-d)', msg: '' };
+    return '<div class="alert-row">'
+      + '<div class="alert-icon" style="background:' + d.bg + ';color:' + d.col + '">' + d.icon + '</div>'
+      + '<div style="flex:1">'
+      + '<p style="font-size:13px;font-weight:600;color:' + d.col + '">' + d.l + '</p>'
+      + '<p style="font-family:var(--mono);font-size:10px;color:var(--text2)">' + s.name + (s.ip ? '  &middot;  ' + s.ip : '') + '</p>'
+      + '<p style="font-size:12px;color:var(--text2);margin-top:3px">' + d.msg + '</p>'
+      + '</div>'
+      + '<button class="btn btn-xs btn-ghost" onclick="dismissAlert(\'' + s.name.replace(/'/g, "\\'") + '\',\'' + a + '\')">Dismiss</button>'
+      + '</div>';
+  }).join('');
+}
+
+function dismissAlert(name, type) {
+  var s = STATE[name];
+  if (s) s.alerts = s.alerts.filter(function(a) { return a !== type; });
+  renderAlerts();
+  updateStats();
+  showToast('Alert dismissed', 'green');
+}
+
+function dismissAllAlerts() {
+  Object.keys(STATE).forEach(function(name) { STATE[name].alerts = []; });
+  renderAlerts();
+  updateStats();
+  showToast('All alerts dismissed', 'green');
+}
+
+// ─── STATS BAR ───────────────────────────────────────────────
+function updateStats() {
+  var all     = STATION_CONFIG.map(function(c) { return STATE[c.name]; }).filter(Boolean);
+  var total   = all.length;
+  var online  = all.filter(function(s) { return s.status === 'online'; }).length;
+  var meters  = all.reduce(function(a, s) { return a + (s.meters || 0); }, 0);
+  var stream  = all.reduce(function(a, s) { return a + (s.streaming || 0); }, 0);
+  var alerts  = all.reduce(function(a, s) { return a + s.alerts.length; }, 0);
+
+  function set(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
+  function bar(id, w) { var e = document.getElementById(id); if (e) e.style.width = Math.max(0, Math.min(100, Math.round(w))) + '%'; }
+
+  set('s-ctrl',        total);
+  set('s-online',      online);
+  set('s-online-hint', 'of ' + total + ' controllers');
+  set('s-meters',      meters);
+  set('s-stream',      stream);
+  set('s-spct',        meters > 0 ? 'of ' + meters + ' total meters' : 'No meters yet');
+  set('s-alerts',      alerts);
+
+  bar('sb-online', total > 0 ? (online / total) * 100 : 0);
+  bar('sb-stream', meters > 0 ? (stream / meters) * 100 : 0);
+  bar('sb-alerts', total > 0 ? Math.min((alerts / total) * 200, 100) : 0);
+
+  var b = document.getElementById('nav-badge');
+  if (b) { b.textContent = alerts; b.style.display = alerts > 0 ? '' : 'none'; }
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────
+var VIEWS = ['overview', 'alerts', 'reports', 'settings'];
+
+function setView(v) {
+  VIEWS.forEach(function(x) {
+    var el = document.getElementById('view-' + x);
+    if (el) el.style.display = x === v ? '' : 'none';
+    var nav = document.getElementById('nav-' + x);
+    if (nav) nav.classList[x === v ? 'add' : 'remove']('on');
+  });
+  var titles = { overview: 'Overview', alerts: 'Alerts', reports: 'Reports', settings: 'Settings' };
+  var pt = document.getElementById('page-title');
+  if (pt) pt.textContent = titles[v] || v;
+  if (v === 'alerts')   renderAlerts();
+  if (v === 'settings') renderSettingsInfo();
+}
+
+// ─── SETTINGS INFO ───────────────────────────────────────────
+function renderSettingsInfo() {
+  // Station list
+  var el = document.getElementById('settings-station-list');
+  if (el) {
+    var live = STATION_CONFIG.filter(function(c) { return c.USE_LIVE && c.ip; });
+    el.innerHTML = live.map(function(c) {
+      var s = STATE[c.name];
+      var scol = s && s.status === 'online' ? 'var(--green)' : s && s.status === 'offline' ? 'var(--red)' : 'var(--orange)';
+      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--gb);gap:8px">'
+        + '<span style="font-family:var(--mono);font-size:11px;color:var(--blue)">' + c.ip + '</span>'
+        + '<span style="font-size:12px;color:var(--text2)">' + c.name + '</span>'
+        + '<span style="font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(255,255,255,.05);color:' + scol + '">' + (s ? s.status : 'unknown') + '</span>'
+        + '<button class="btn btn-xs btn-blue" onclick="testStation(\'' + c.name.replace(/'/g, "\\'") + '\')">Test</button>'
+        + '</div>';
+    }).join('') || '<p style="font-size:12px;color:var(--text3)">No live stations configured.</p>';
+  }
+
+  // Mock list
+  var ml = document.getElementById('mock-list');
+  if (ml) {
+    ml.innerHTML = STATION_CONFIG.slice(0, 10).map(function(c) {
+      return '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
+        + '<span style="font-size:12px;color:var(--text2)">' + c.name + '</span>'
+        + '<span style="font-size:10px;padding:2px 7px;border-radius:20px;background:' + (c.USE_LIVE && c.ip ? 'var(--green-d)' : 'rgba(255,255,255,.05)') + ';color:' + (c.USE_LIVE && c.ip ? 'var(--green)' : 'var(--text3)') + '">'
+        + (c.USE_LIVE && c.ip ? 'LIVE' : 'MOCK') + '</span>'
+        + '</div>';
+    }).join('')
+    + (STATION_CONFIG.length > 10 ? '<p style="font-size:11px;color:var(--text3);margin-top:4px">...and ' + (STATION_CONFIG.length - 10) + ' more on MOCK</p>' : '');
+  }
+}
+
+function testStation(name) {
+  var s = STATE[name];
+  if (!s || !s.ip) return;
+  showToast('Testing ' + name + '...', 'blue');
+  apiCall(s.ip, 'metrics')
+    .then(function(data) {
+      applyMetrics(name, data);
+      renderCard(name);
+      updateStats();
+      renderSettingsInfo();
+      showToast(name + ' \u2014 Connected!', 'green');
+    })
+    .catch(function(err) {
+      s.status = 'offline';
+      renderCard(name);
+      updateStats();
+      showToast(name + ' \u2014 Failed: ' + err.message, 'orange');
+    });
+}
+
+// ─── REPORTS SETUP ───────────────────────────────────────────
+function setupReports() {
+  var sel  = document.getElementById('dl-station');
+  if (!sel) return;
+  var live = STATION_CONFIG.filter(function(c) { return c.USE_LIVE && c.ip; });
+  sel.innerHTML = '<option value="">All live stations</option>'
+    + live.map(function(c) { return '<option value="' + c.name + '">' + c.name + ' (' + c.ip + ')</option>'; }).join('');
+}
+
+function selPeriod(btn) {
+  var btns = document.querySelectorAll('#period-btns .btn');
+  btns.forEach(function(b) { b.classList.remove('on'); });
+  btn.classList.add('on');
+}
+
+// ─── STATION DROPDOWN ────────────────────────────────────────
+function populateStationDropdown() {
+  var sel = document.getElementById('station-select');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">All stations</option>'
+    + STATION_CONFIG.map(function(c) {
+        var s = STATE[c.name];
+        var offline = s && s.status === 'offline' ? ' (offline)' : '';
+        return '<option value="' + c.name + '">' + c.name + offline + '</option>';
+      }).join('');
+}
+function getIP(name) {
+  return STATE[name] ? STATE[name].ip : null;
+}
+// ─── UTILITIES ───────────────────────────────────────────────
+function shortenUptime(str) {
+  if (!str || str === '0') return '0';
+  str = String(str).replace(/^up\s*/i, '').trim();
+  var parts = [];
+  var w = str.match(/(\d+)\s*week/);  if (w) parts.push(w[1] + 'w');
+  var d = str.match(/(\d+)\s*day/);   if (d) parts.push(d[1] + 'd');
+  var h = str.match(/(\d+)\s*hour/);  if (!w && !d && h) parts.push(h[1] + 'h');
+  var m = str.match(/(\d+)\s*min/);   if (!w && !d && !h && m) parts.push(m[1] + 'm');
+  return parts.length ? parts.join(' ') : str.slice(0, 14);
+}
+
+var toastTimer;
+function showToast(msg, color) {
+  var t = document.getElementById('toast');
+  if (!t) return;
+  var cols = { green: 'var(--green)', blue: 'var(--blue)', orange: 'var(--orange)', red: 'var(--red)' };
+  var c = cols[color] || cols.blue;
+  t.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:' + c + ';box-shadow:0 0 8px ' + c + ';flex-shrink:0"></span>&nbsp;' + msg;
+  t.style.borderColor = c;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove('show'); }, 3500);
+}
+
+// ─── AUTH ────────────────────────────────────────────────────
+function doLogin() {
+  var email = document.getElementById('lemail').value.trim();
+  var pw    = document.getElementById('lpw').value;
+  var err   = document.getElementById('lerr');
+  if (!email || !pw) { err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  var lp = document.getElementById('login-page');
+  lp.classList.add('out');
+  setTimeout(function() {
+    lp.style.display = 'none';
+    document.getElementById('app').classList.add('on');
+    initState();
+    renderCards();
+    updateStats();
+    populateStationDropdown();
+    setupReports();
+    document.getElementById('station-select').value = '';
+    //startPolling();
+    pollLive();
+  }, 500);
+}
+
+function doLogout() {
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('app').style.display = 'none';
+  var lp = document.getElementById('login-page');
+  lp.classList.remove('out');
+  lp.style.display = 'flex';
+}
+
+// Enter key on login
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    var lp = document.getElementById('login-page');
+    if (lp && lp.style.display !== 'none' && !lp.classList.contains('out')) {
+      doLogin();
+    }
+  }
+});
+</script>
+</body>
+</html>
